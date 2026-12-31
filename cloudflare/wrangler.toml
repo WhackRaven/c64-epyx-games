@@ -1,0 +1,18 @@
+name = "c64-epyx-games-rooms"
+main = "src/worker.ts"
+compatibility_date = "2026-01-01"
+
+[durable_objects]
+bindings = [
+  { name = "GAME_ROOMS", class_name = "GameRoom" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]
+
+# Future Phase 2.5 Extension (Friends & Weekly Highscores):
+# [[d1_databases]]
+# binding = "HIGHSCORES_DB"
+# database_name = "c64-weekly-highscores"
+# database_id = "<YOUR_D1_DATABASE_ID>"

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#191816" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>C64 Summer &amp; Winter Games — Original ROM Edition</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%232e2c9b'/%3E%3Crect x='20' y='8' width='10' height='7' fill='%23813338'/%3E%3Crect x='20' y='17' width='10' height='7' fill='%2375cec8'/%3E%3Ctext x='4' y='23' font-family='monospace' font-size='18' font-weight='bold' fill='%23fff'%3EC%3C/text%3E%3C/svg%3E" />
+    <meta name="description" content="Originalgetreue Web-Umsetzung von Epyx Summer Games (1984) und Winter Games (1985) mit extrahierten C64-ROM-Grafiken, SID-Audio und Mobile-Joystick." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app" class="c64-app">
+      <!-- Compact Commodore Hardware Top Bar (auto-collapses into grips in mobile landscape!) -->
+      <header class="c64-topbar">
+        <div class="c64-brand">
+          <span class="c64-badge" aria-hidden="true">C=</span>
+          <h1>COMMODORE 64 <span>EPYX GAMES</span></h1>
+        </div>
+        <div class="c64-tools">
+          <button id="btn-sound" class="hw-btn active" type="button" title="SID Audio ein/aus">
+            <span class="led"></span>SID
+          </button>
+          <button id="btn-crt" class="hw-btn active" type="button" title="CRT Scanlines ein/aus">
+            <span class="led"></span>CRT
+          </button>
+          <button id="btn-touch-toggle" class="hw-btn btn-joy-desktop" type="button" title="Mobile Joystick-Overlay umschalten">
+            <span class="led"></span>JOY
+          </button>
+          <button id="btn-reset" class="hw-btn danger" type="button" title="Zurück zur C64 Spielauswahl">
+            RESET
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Stage: Desktop Desk | Mobile Portrait Handheld | Mobile Landscape Handheld -->
+      <main class="c64-stage" id="c64-stage">
+        <!-- Left Controller Wing (Left Handheld Grip in Landscape | Bottom-Left Deck in Portrait) -->
+        <aside class="touch-wing touch-left" id="touch-left" aria-label="Joystick Steuerung">
+          <div class="wing-accent" aria-hidden="true">
+            <span class="wing-tag">PORT 2</span>
+            <span class="wing-stripe"></span>
+          </div>
+
+          <div class="wing-mode-bar" role="tablist" aria-label="Steuerungsmodus">
+            <button id="btn-pad-stick" class="mode-chip active" type="button" role="tab" aria-selected="true">STICK</button>
+            <button id="btn-pad-dpad" class="mode-chip" type="button" role="tab" aria-selected="false">D-PAD</button>
+            <button id="btn-pad-waggle" class="mode-chip" type="button" role="tab" aria-selected="false">RÜTTELN</button>
+          </div>
+
+          <div class="left-pad-slot">
+            <!-- 1) Competition Pro 8-Way Virtual Joystick -->
+            <div id="virtual-stick" class="comp-pro-housing" role="application" aria-label="Competition Pro Joystick">
+              <i class="screw s-tl" aria-hidden="true"></i>
+              <i class="screw s-tr" aria-hidden="true"></i>
+              <i class="screw s-bl" aria-hidden="true"></i>
+              <i class="screw s-br" aria-hidden="true"></i>
+              <div class="stick-dir-leds" aria-hidden="true">
+                <span class="dir-led dir-u" id="led-u">▲</span>
+                <span class="dir-led dir-r" id="led-r">▶</span>
+                <span class="dir-led dir-d" id="led-d">▼</span>
+                <span class="dir-led dir-l" id="led-l">◀</span>
+              </div>
+              <div class="stick-well">
+                <div class="stick-stem" id="stick-stem"></div>
+                <div class="stick-shaft" id="stick-knob">
+                  <div class="stick-ball"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2) Precision 8-Way C64 Tactile Cross D-Pad -->
+            <div id="virtual-dpad" class="c64-dpad hidden" role="application" aria-label="8-Wege Steuerkreuz">
+              <div class="dpad-plate">
+                <div class="dpad-arm dpad-u" id="dpad-u"><span>▲</span></div>
+                <div class="dpad-arm dpad-r" id="dpad-r"><span>▶</span></div>
+                <div class="dpad-arm dpad-d" id="dpad-d"><span>▼</span></div>
+                <div class="dpad-arm dpad-l" id="dpad-l"><span>◀</span></div>
+                <div class="dpad-center" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <!-- 3) Ergonomic Alternating Left/Right Rüttel-Sprint Paddles -->
+            <div id="waggle-pads" class="waggle-pads hidden">
+              <button id="btn-waggle-left" class="waggle-btn" type="button" aria-label="Links rütteln">
+                <i class="waggle-led"></i>
+                <b>◀</b>
+                <span>LINKS</span>
+              </button>
+              <button id="btn-waggle-right" class="waggle-btn" type="button" aria-label="Rechts rütteln">
+                <i class="waggle-led"></i>
+                <b>▶</b>
+                <span>RECHTS</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Monitor Column: C64 1702 CRT Monitor + Authentic 1541 Command Console -->
+        <section class="monitor-column" aria-label="C64 Monitor">
+          <div class="crt-bezel">
+            <div class="crt-screen-wrap crt-on" id="crt-wrap">
+              <canvas id="c64-canvas" width="320" height="200" tabindex="0" aria-label="Commodore 64 Bildschirm"></canvas>
+              <div class="crt-scanlines" aria-hidden="true"></div>
+              <div class="crt-vignette" aria-hidden="true"></div>
+
+              <!-- Interactive overlay for player name / room code input on mobile & desktop -->
+              <div id="name-modal" class="c64-modal hidden" role="dialog" aria-modal="true" aria-label="Eingabe">
+                <div class="c64-modal-box">
+                  <div class="modal-title" id="name-modal-title">PLAYER #1 NAME</div>
+                  <input id="name-modal-input" type="text" maxlength="10" autocomplete="off" spellcheck="false" />
+                  <div class="modal-actions">
+                    <button id="name-modal-ok" class="c64-px-btn" type="button">OK (ENTER)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="crt-chin">
+              <span class="crt-model">COMMODORE 1702 COLOR MONITOR</span>
+              <span class="crt-power"><i class="power-led"></i>POWER</span>
+            </div>
+          </div>
+
+          <!-- Authentic C64 BASIC / 1541 Disk Command Console (display-only, auto-typed) -->
+          <section class="c64-cmd-console" id="c64-cmd-bar" aria-label="C64 Disk Commands">
+            <div class="cmd-header">
+              <span class="drive-indicator"><i class="drive-led" id="drive-led"></i>1541 DRIVE #8</span>
+              <span class="cmd-disk-label" id="cmd-disk-label">DISK: SUMMER1B.D64</span>
+            </div>
+            <div class="cmd-log" id="cmd-log" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <!-- Right Controller Wing (Right Handheld Grip in Landscape | Bottom-Right Deck in Portrait) -->
+        <aside class="touch-wing touch-right" id="touch-right" aria-label="Fire und C64 Tasten">
+          <div class="wing-accent" aria-hidden="true">
+            <span class="wing-stripe"></span>
+            <span class="wing-tag">ACTION</span>
+          </div>
+
+          <!-- Compact Landscape Hardware Micro-Controls (visible only in mobile landscape!) -->
+          <div class="ls-mini-bar" aria-label="Schnell-Schalter">
+            <button id="ls-sound" class="ls-btn active" type="button" title="SID Audio">SID</button>
+            <button id="ls-crt" class="ls-btn active" type="button" title="CRT Scanlines">CRT</button>
+            <button id="ls-reset" class="ls-btn danger" type="button" title="Reset">RST</button>
+          </div>
+
+          <div class="fire-ring">
+            <button id="btn-fire" class="comp-pro-fire" type="button" aria-label="Fire Button">
+              <span>FIRE</span>
+            </button>
+          </div>
+
+          <div class="c64-quick-keys">
+            <button id="btn-key-up" class="qk-btn" type="button" title="Hoch / Auswahl hoch">▲</button>
+            <button id="btn-key-down" class="qk-btn" type="button" title="Runter / Auswahl runter">▼</button>
+            <button id="btn-key-stop" class="qk-btn warn" type="button" title="RUN/STOP (Zurück zum Menü)">RUN/STOP</button>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Subtle Desktop Keyboard Hint Footer -->
+      <footer class="c64-footer" id="c64-footer">
+        <span><strong>STEUERUNG:</strong> PFEILTASTEN / WASD = JOYSTICK</span>
+        <span><strong>SPACE / ENTER / Z</strong> = FIRE</span>
+        <span><strong>ESC</strong> = MENÜ / RUN-STOP</span>
+        <span class="footer-note">100% ORIGINAL ROM ASSETS (SUMMER1B.D64 &amp; WINTGAM0.D64)</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
